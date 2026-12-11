@@ -30,5 +30,7 @@ android {
 dependencies {
     compileOnly 'de.robv.android.xposed:api:82'
     compileOnly 'de.robv.android.xposed:api:82:sources'
+     implementation 'junit:junit:4.13.2'
+    testImplementation 'junit:junit:4.13.2'
 
 }
