@@ -1,6 +1,4 @@
 package com.example.vcam;
-
-import static org.junit.Assert.assertEquals;
 import android.Manifest;
 import android.app.Application;
 import android.content.Context;
