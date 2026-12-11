@@ -701,7 +701,7 @@ public class HookMain implements IXposedHookLoadPackage {
                 if (imageReaderFormat == 256) {
                     c2_hw_decode_obj.setSaveFrames("null", OutputImageFormat.JPEG);
                 } else {
-                    c2_hw_decode_obj.setSaveFrames("null", OutputImageFormat.NV21);
+                    c2_hw_decode_obj.setSaveFrames("null", OutputImageFormat.JPEG);
                 }
                 c2_hw_decode_obj.set_surfcae(c2_reader_Surfcae);
                 c2_hw_decode_obj.decode(video_path + "virtual.mp4");
@@ -721,7 +721,7 @@ public class HookMain implements IXposedHookLoadPackage {
                 if (imageReaderFormat == 256) {
                     c2_hw_decode_obj_1.setSaveFrames("null", OutputImageFormat.JPEG);
                 } else {
-                    c2_hw_decode_obj_1.setSaveFrames("null", OutputImageFormat.NV21);
+                    c2_hw_decode_obj_1.setSaveFrames("null", OutputImageFormat.JPEG);
                 }
                 c2_hw_decode_obj_1.set_surfcae(c2_reader_Surfcae_1);
                 c2_hw_decode_obj_1.decode(video_path + "virtual.mp4");
@@ -1142,7 +1142,7 @@ public class HookMain implements IXposedHookLoadPackage {
                         hw_decode_obj.stopDecode();
                     }
                     hw_decode_obj = new VideoToFrames();
-                    hw_decode_obj.setSaveFrames("", OutputImageFormat.NV21);
+                    hw_decode_obj.setSaveFrames("", OutputImageFormat.JPEG);
                     hw_decode_obj.decode(video_path + "virtual.mp4");
                     while (data_buffer == null) {
                     }
