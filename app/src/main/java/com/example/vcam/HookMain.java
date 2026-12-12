@@ -1,3 +1,67 @@
+package com.example.vcam;
+
+import android.hardware.Camera;
+import android.os.Environment;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.Collections;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+import de.robv.android.xposed.IXposedHookLoadPackage;
+import de.robv.android.xposed.XC_MethodHook;
+import de.robv.android.xposed.XposedBridge;
+import de.robv.android.xposed.XposedHelpers;
+import de.robv.android.xposed.callbacks.XC_LoadPackage;
+
+/**
+ * JPEG-only camera capture replacement.
+ *
+ * Place the replacement image at:
+ * /storage/emulated/0/DCIM/Camera1/1000.jpg
+ *
+ * This hooks legacy android.hardware.Camera still-photo callbacks only.
+ * It does not replace the live preview or Camera2 ImageReader output.
+ */
+public class HookMain implements IXposedHookLoadPackage {
+
+    private static final String JPEG_FILE_NAME = "1000.jpg";
+    private static final Set<Class<?>> HOOKED_CALLBACKS =
+            Collections.newSetFromMap(new ConcurrentHashMap<Class<?>, Boolean>());
+
+    private static volatile String imageDirectory =
+            Environment.getExternalStorageDirectory().getAbsolutePath()
+                    + "/DCIM/Camera1/";
+
+    @Override
+    public void handleLoadPackage(final XC_LoadPackage.LoadPackageParam lpparam) {
+
+        // Three-argument takePicture:
+        // (ShutterCallback, PictureCallback raw, PictureCallback jpeg)
+        XposedHelpers.findAndHookMethod(
+                Camera.class,
+                "takePicture",
+                Camera.ShutterCallback.class,
+                Camera.PictureCallback.class,
+                Camera.PictureCallback.class,
+                new XC_MethodHook() {
+                    @Override
+                    protected void beforeHookedMethod(MethodHookParam param) {
+                        hookJpegCallback(param.args[2]);
+                    }
+                }
+        );
+
+        // Four-argument takePicture:
+        // (ShutterCallback, PictureCallback raw,
+        //  PictureCallback postview, PictureCallback jpeg)
+        XposedHelpers.findAndHookMethod(
+                Camera.class,
+                "takePicture",
+                Camera.ShutterCallback.class,
                 Camera.PictureCallback.class,
                 Camera.PictureCallback.class,
                 Camera.PictureCallback.class,
