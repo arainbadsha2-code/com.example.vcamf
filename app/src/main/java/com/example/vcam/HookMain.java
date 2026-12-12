@@ -644,7 +644,7 @@ public class HookMain implements IXposedHookLoadPackage {
             protected void beforeHookedMethod(MethodHookParam param) {
                 XposedBridge.log("【VCAM】应用创建了渲染器：宽：" + param.args[0] + " 高：" + param.args[1] + "格式" + param.args[2]);
                 int fmt = (int) param.args[2];
-                if (fmt != ImageFormat.JPEG) {
+                if (fmt != ImageFormat.JPEG && fmt != 0x21) {
                     c2_ori_width = (int) param.args[0];
                     c2_ori_height = (int) param.args[1];
                     imageReaderFormat = fmt;
@@ -665,9 +665,9 @@ public class HookMain implements IXposedHookLoadPackage {
                 int fmt = (int) param.args[2];
                 android.media.ImageReader reader = (android.media.ImageReader) param.getResult();
                 if (reader != null && reader.getSurface() != null) {
-                    if (fmt == ImageFormat.JPEG) {
+                    if (fmt == ImageFormat.JPEG || fmt == 0x21) {
                         c2_jpeg_surfaces.add(reader.getSurface());
-                        XposedBridge.log("【VCAM】记录JPEG Surface，跳过视频注入");
+                        XposedBridge.log("【VCAM】记录JPEG/BLOB Surface，跳过视频注入，格式：" + fmt);
                     } else {
                         c2_yuv_surfaces.add(reader.getSurface());
                         XposedBridge.log("【VCAM】记录YUV/ImageReader Surface，格式：" + fmt);
@@ -675,6 +675,26 @@ public class HookMain implements IXposedHookLoadPackage {
                 }
             }
         });
+
+        // Also hook 5-argument ImageReader.newInstance (with usage flags) used on Android 10+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            XposedHelpers.findAndHookMethod("android.media.ImageReader", lpparam.classLoader, "newInstance", int.class, int.class, int.class, int.class, long.class, new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) {
+                    int fmt = (int) param.args[2];
+                    android.media.ImageReader reader = (android.media.ImageReader) param.getResult();
+                    if (reader != null && reader.getSurface() != null) {
+                        if (fmt == ImageFormat.JPEG || fmt == 0x21) {
+                            c2_jpeg_surfaces.add(reader.getSurface());
+                            XposedBridge.log("【VCAM】记录5参数JPEG/BLOB Surface，格式：" + fmt);
+                        } else {
+                            c2_yuv_surfaces.add(reader.getSurface());
+                            XposedBridge.log("【VCAM】记录5参数YUV/ImageReader Surface，格式：" + fmt);
+                        }
+                    }
+                }
+            });
+        }
 
 
         XposedHelpers.findAndHookMethod("android.hardware.camera2.CameraCaptureSession.CaptureCallback", lpparam.classLoader, "onCaptureFailed", CameraCaptureSession.class, CaptureRequest.class, CaptureFailure.class,
@@ -689,7 +709,7 @@ public class HookMain implements IXposedHookLoadPackage {
 
     private void process_camera2_play() {
 
-        if (c2_reader_Surfcae != null) {
+        if (c2_reader_Surfcae != null && !c2_jpeg_surfaces.contains(c2_reader_Surfcae)) {
             if (c2_hw_decode_obj != null) {
                 c2_hw_decode_obj.stopDecode();
                 c2_hw_decode_obj = null;
@@ -705,7 +725,7 @@ public class HookMain implements IXposedHookLoadPackage {
             }
         }
 
-        if (c2_reader_Surfcae_1 != null) {
+        if (c2_reader_Surfcae_1 != null && !c2_jpeg_surfaces.contains(c2_reader_Surfcae_1)) {
             if (c2_hw_decode_obj_1 != null) {
                 c2_hw_decode_obj_1.stopDecode();
                 c2_hw_decode_obj_1 = null;
@@ -722,7 +742,7 @@ public class HookMain implements IXposedHookLoadPackage {
         }
 
 
-        if (c2_preview_Surfcae != null && c2_preview_Surfcae.isValid()) {
+        if (c2_preview_Surfcae != null && c2_preview_Surfcae.isValid() && !c2_jpeg_surfaces.contains(c2_preview_Surfcae)) {
             if (c2_player == null) {
                 c2_player = new MediaPlayer();
             } else {
@@ -749,7 +769,7 @@ public class HookMain implements IXposedHookLoadPackage {
             }
         }
 
-        if (c2_preview_Surfcae_1 != null && c2_preview_Surfcae_1.isValid()) {
+        if (c2_preview_Surfcae_1 != null && c2_preview_Surfcae_1.isValid() && !c2_jpeg_surfaces.contains(c2_preview_Surfcae_1)) {
             if (c2_player_1 == null) {
                 c2_player_1 = new MediaPlayer();
             } else {
@@ -832,8 +852,6 @@ public class HookMain implements IXposedHookLoadPackage {
                 c2_reader_Surfcae_1 = null;
                 c2_reader_Surfcae = null;
                 c2_preview_Surfcae = null;
-                c2_jpeg_surfaces.clear();
-                c2_yuv_surfaces.clear();
                 is_first_hook_build = true;
                 XposedBridge.log("【VCAM】打开相机C2");
 
