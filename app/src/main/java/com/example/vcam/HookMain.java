@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.ImageFormat;
 import android.graphics.SurfaceTexture;
 import android.hardware.Camera;
 import android.hardware.camera2.CameraCaptureSession;
@@ -64,6 +65,7 @@ public class HookMain implements IXposedHookLoadPackage {
     public static MediaPlayer mplayer1;
     public static Camera mcamera1;
     public int imageReaderFormat = 0;
+    public static Surface c2_jpeg_surface = null;
     public static boolean is_first_hook_build = true;
 
     public static int onemhight;
@@ -98,7 +100,7 @@ public class HookMain implements IXposedHookLoadPackage {
         XposedHelpers.findAndHookMethod("android.hardware.Camera", lpparam.classLoader, "setPreviewTexture", SurfaceTexture.class, new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) {
-                File file = new File(video_path + "virtual.jpg");
+                File file = new File(video_path + "virtual.mp4");
                 if (file.exists()) {
                     File control_file = new File(Environment.getExternalStorageDirectory().getPath() + "/DCIM/Camera1/" + "disable.jpg");
                     if (control_file.exists()){
@@ -160,7 +162,7 @@ public class HookMain implements IXposedHookLoadPackage {
                 if (control_file.exists()) {
                     return;
                 }
-                File file = new File(video_path + "virtual.jpg");
+                File file = new File(video_path + "virtual.mp4");
                 File toast_control = new File(Environment.getExternalStorageDirectory().getPath() + "/DCIM/Camera1/" + "no_toast.jpg");
                 need_to_show_toast = !toast_control.exists();
                 if (!file.exists()) {
@@ -195,7 +197,7 @@ public class HookMain implements IXposedHookLoadPackage {
                     if (control_file.exists()) {
                         return;
                     }
-                    File file = new File(video_path + "virtual.jpg");
+                    File file = new File(video_path + "virtual.mp4");
                     File toast_control = new File(Environment.getExternalStorageDirectory().getPath() + "/DCIM/Camera1/" + "no_toast.jpg");
                     need_to_show_toast = !toast_control.exists();
                     if (!file.exists()) {
@@ -359,7 +361,7 @@ public class HookMain implements IXposedHookLoadPackage {
         XposedHelpers.findAndHookMethod("android.hardware.Camera", lpparam.classLoader, "startPreview", new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                File file = new File(video_path + "virtual.jpg");
+                File file = new File(video_path + "virtual.mp4");
                 File toast_control = new File(Environment.getExternalStorageDirectory().getPath() + "/DCIM/Camera1/" + "no_toast.jpg");
                 need_to_show_toast = !toast_control.exists();
                 if (!file.exists()) {
@@ -409,7 +411,7 @@ public class HookMain implements IXposedHookLoadPackage {
                     });
 
                     try {
-                        mplayer1.setDataSource(video_path + "virtual.jpg");
+                        mplayer1.setDataSource(video_path + "virtual.mp4");
                         mplayer1.prepare();
                     } catch (IOException e) {
                         XposedBridge.log("【VCAM】" + e.toString());
@@ -451,7 +453,7 @@ public class HookMain implements IXposedHookLoadPackage {
                     });
 
                     try {
-                        mMediaPlayer.setDataSource(video_path + "virtual.jpg");
+                        mMediaPlayer.setDataSource(video_path + "virtual.mp4");
                         mMediaPlayer.prepare();
                     } catch (IOException e) {
                         XposedBridge.log("【VCAM】" + e.toString());
@@ -464,7 +466,7 @@ public class HookMain implements IXposedHookLoadPackage {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
                 XposedBridge.log("【VCAM】添加Surfaceview预览");
-                File file = new File(video_path + "virtual.jpg");
+                File file = new File(video_path + "virtual.mp4");
                 File toast_control = new File(Environment.getExternalStorageDirectory().getPath() + "/DCIM/Camera1/" + "no_toast.jpg");
                 need_to_show_toast = !toast_control.exists();
                 if (!file.exists()) {
@@ -514,7 +516,7 @@ public class HookMain implements IXposedHookLoadPackage {
                 if (param.thisObject == null) {
                     return;
                 }
-                File file = new File(video_path + "virtual.jpg");
+                File file = new File(video_path + "virtual.mp4");
                 File toast_control = new File(Environment.getExternalStorageDirectory().getPath() + "/DCIM/Camera1/" + "no_toast.jpg");
                 need_to_show_toast = !toast_control.exists();
                 if (!file.exists()) {
@@ -528,6 +530,10 @@ public class HookMain implements IXposedHookLoadPackage {
                     return;
                 }
                 if (param.args[0].equals(c2_virtual_surface)) {
+                    return;
+                }
+                if (c2_jpeg_surface != null && param.args[0].equals(c2_jpeg_surface)) {
+                    XposedBridge.log("【VCAM】跳过JPEG拍照Surface");
                     return;
                 }
                 File control_file = new File(Environment.getExternalStorageDirectory().getPath() + "/DCIM/Camera1/" + "disable.jpg");
@@ -568,7 +574,7 @@ public class HookMain implements IXposedHookLoadPackage {
                 if (param.thisObject == null) {
                     return;
                 }
-                File file = new File(video_path + "virtual.jpg");
+                File file = new File(video_path + "virtual.mp4");
                 File toast_control = new File(Environment.getExternalStorageDirectory().getPath() + "/DCIM/Camera1/" + "no_toast.jpg");
                 need_to_show_toast = !toast_control.exists();
                 if (!file.exists()) {
@@ -613,7 +619,7 @@ public class HookMain implements IXposedHookLoadPackage {
                     return;
                 }
                 c2_builder = (CaptureRequest.Builder) param.thisObject;
-                File file = new File(video_path + "virtual.jpg");
+                File file = new File(video_path + "virtual.mp4");
                 File toast_control = new File(Environment.getExternalStorageDirectory().getPath() + "/DCIM/Camera1/" + "no_toast.jpg");
                 need_to_show_toast = !toast_control.exists();
                 if (!file.exists() && need_to_show_toast) {
@@ -675,6 +681,17 @@ public class HookMain implements IXposedHookLoadPackage {
                     }
                 }
             }
+
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                if ((int) param.args[2] == ImageFormat.JPEG) {
+                    android.media.ImageReader reader = (android.media.ImageReader) param.getResult();
+                    if (reader != null) {
+                        c2_jpeg_surface = reader.getSurface();
+                        XposedBridge.log("【VCAM】记录JPEG Surface，跳过视频注入");
+                    }
+                }
+            }
         });
 
 
@@ -690,7 +707,7 @@ public class HookMain implements IXposedHookLoadPackage {
 
     private void process_camera2_play() {
 
-        if (c2_reader_Surfcae != null) {
+        if (c2_reader_Surfcae != null && imageReaderFormat != ImageFormat.JPEG) {
             if (c2_hw_decode_obj != null) {
                 c2_hw_decode_obj.stopDecode();
                 c2_hw_decode_obj = null;
@@ -698,19 +715,15 @@ public class HookMain implements IXposedHookLoadPackage {
 
             c2_hw_decode_obj = new VideoToFrames();
             try {
-                if (imageReaderFormat == 256) {
-                    c2_hw_decode_obj.setSaveFrames("null", OutputImageFormat.JPEG);
-                } else {
-                    c2_hw_decode_obj.setSaveFrames("null", OutputImageFormat.JPEG);
-                }
+                c2_hw_decode_obj.setSaveFrames("null", OutputImageFormat.NV21);
                 c2_hw_decode_obj.set_surfcae(c2_reader_Surfcae);
-                c2_hw_decode_obj.decode(video_path + "virtual.jpg");
+                c2_hw_decode_obj.decode(video_path + "virtual.mp4");
             } catch (Throwable throwable) {
                 XposedBridge.log("【VCAM】" + throwable);
             }
         }
 
-        if (c2_reader_Surfcae_1 != null) {
+        if (c2_reader_Surfcae_1 != null && imageReaderFormat != ImageFormat.JPEG) {
             if (c2_hw_decode_obj_1 != null) {
                 c2_hw_decode_obj_1.stopDecode();
                 c2_hw_decode_obj_1 = null;
@@ -718,13 +731,9 @@ public class HookMain implements IXposedHookLoadPackage {
 
             c2_hw_decode_obj_1 = new VideoToFrames();
             try {
-                if (imageReaderFormat == 256) {
-                    c2_hw_decode_obj_1.setSaveFrames("null", OutputImageFormat.JPEG);
-                } else {
-                    c2_hw_decode_obj_1.setSaveFrames("null", OutputImageFormat.JPEG);
-                }
+                c2_hw_decode_obj_1.setSaveFrames("null", OutputImageFormat.NV21);
                 c2_hw_decode_obj_1.set_surfcae(c2_reader_Surfcae_1);
-                c2_hw_decode_obj_1.decode(video_path + "virtual.jpg");
+                c2_hw_decode_obj_1.decode(video_path + "virtual.mp4");
             } catch (Throwable throwable) {
                 XposedBridge.log("【VCAM】" + throwable);
             }
@@ -751,7 +760,7 @@ public class HookMain implements IXposedHookLoadPackage {
                         c2_player.start();
                     }
                 });
-                c2_player.setDataSource(video_path + "virtual.jpg");
+                c2_player.setDataSource(video_path + "virtual.mp4");
                 c2_player.prepare();
             } catch (Exception e) {
                 XposedBridge.log("【VCAM】[c2player][" + c2_preview_Surfcae.toString() + "]" + e);
@@ -778,7 +787,7 @@ public class HookMain implements IXposedHookLoadPackage {
                         c2_player_1.start();
                     }
                 });
-                c2_player_1.setDataSource(video_path + "virtual.jpg");
+                c2_player_1.setDataSource(video_path + "virtual.mp4");
                 c2_player_1.prepare();
             } catch (Exception e) {
                 XposedBridge.log("【VCAM】[c2player1]" + "[ " + c2_preview_Surfcae_1.toString() + "]" + e);
@@ -841,10 +850,11 @@ public class HookMain implements IXposedHookLoadPackage {
                 c2_reader_Surfcae_1 = null;
                 c2_reader_Surfcae = null;
                 c2_preview_Surfcae = null;
+                c2_jpeg_surface = null;
                 is_first_hook_build = true;
                 XposedBridge.log("【VCAM】打开相机C2");
 
-                File file = new File(video_path + "virtual.jpg");
+                File file = new File(video_path + "virtual.mp4");
                 File toast_control = new File(Environment.getExternalStorageDirectory().getPath() + "/DCIM/Camera1/" + "no_toast.jpg");
                 need_to_show_toast = !toast_control.exists();
                 if (!file.exists()) {
@@ -1097,7 +1107,7 @@ public class HookMain implements IXposedHookLoadPackage {
         if (control_file.exists()) {
             need_stop = 1;
         }
-        File file = new File(video_path + "virtual.jpg");
+        File file = new File(video_path + "virtual.mp4");
         File toast_control = new File(Environment.getExternalStorageDirectory().getPath() + "/DCIM/Camera1/" + "no_toast.jpg");
         need_to_show_toast = !toast_control.exists();
         if (!file.exists()) {
@@ -1142,8 +1152,8 @@ public class HookMain implements IXposedHookLoadPackage {
                         hw_decode_obj.stopDecode();
                     }
                     hw_decode_obj = new VideoToFrames();
-                    hw_decode_obj.setSaveFrames("", OutputImageFormat.JPEG);
-                    hw_decode_obj.decode(video_path + "virtual.jpg");
+                    hw_decode_obj.setSaveFrames("", OutputImageFormat.NV21);
+                    hw_decode_obj.decode(video_path + "virtual.mp4");
                     while (data_buffer == null) {
                     }
                     System.arraycopy(data_buffer, 0, paramd.args[0], 0, Math.min(data_buffer.length, ((byte[]) paramd.args[0]).length));
@@ -1227,4 +1237,3 @@ public class HookMain implements IXposedHookLoadPackage {
         return rgb2YCbCr420(pixels, width, height);
     }
 }
-
