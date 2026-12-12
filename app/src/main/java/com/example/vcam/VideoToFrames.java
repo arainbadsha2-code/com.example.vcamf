@@ -11,7 +11,6 @@ import android.media.MediaFormat;
 import android.util.Log;
 import android.view.Surface;
 
-import com.example.vcam.HookMain;
 
 import java.io.File;
 import java.io.IOException;
@@ -210,9 +209,8 @@ public class VideoToFrames implements Runnable {
                                 XposedBridge.log("【VCAM】" + e.toString());
                             }
                         }
-                        if (outputImageFormat != null) {
-                            HookMain.data_buffer = getDataFromImage(image, COLOR_FormatNV21);
-                        }
+                        // JPEG-only capture is handled by HookMain.
+                        // Do not pass decoded video frames to HookMain.data_buffer.
                         image.close();
                     }
                     long sleepTime = info.presentationTimeUs / 1000 - (System.currentTimeMillis() - startWhen);
